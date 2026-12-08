@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
@@ -16,12 +15,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 /** The ops agent (ADR-0026): one structured Claude call, no tools. */
 class ClaudeCallPrepWriter implements CallPrepWriter {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     private final AnthropicClient client;
 
-    ClaudeCallPrepWriter(AnthropicClient client) {
+    ClaudeCallPrepWriter(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -79,12 +79,12 @@ class ClaudeCallPrepWriter implements CallPrepWriter {
                 ClaudeAccountResearcher.OFFERS, ClaudeProspectResearcher.records(r.person()), String.join("\n", r.extra()),
                 r.brief() == null ? "(no research brief)" : r.brief());
         StructuredMessageCreateParams<Out> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(8000L)
             .outputConfig(Out.class)
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<Out> response;
         try {
@@ -106,6 +106,6 @@ class ClaudeCallPrepWriter implements CallPrepWriter {
             new Draft(Set.of("YES", "MAYBE", "NOT_YET").contains(verdict) ? verdict : "NOT_YET", o.opportunityName(),
                 Set.of("STAFF_AUGMENTATION", "PROJECT").contains(type) ? type : "STAFF_AUGMENTATION", o.opportunityNeed(),
                 o.roles() == null ? List.of() : o.roles()),
-            MODEL);
+            model);
     }
 }

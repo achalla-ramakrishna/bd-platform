@@ -3,7 +3,6 @@ package com.codewalnut.bd.assist;
 import java.util.List;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.Message;
@@ -17,14 +16,15 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 /** Web search for GCCs, then a structured list. Same two-step pattern as account research (ADR-0010). */
 class ClaudeGccFinder implements GccFinder {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
     private static final int MAX_CONTINUATIONS = 3;
     private static final int MAX_KNOWN_IN_PROMPT = 400;
 
     private final AnthropicClient client;
 
-    ClaudeGccFinder(AnthropicClient client) {
+    ClaudeGccFinder(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -35,7 +35,7 @@ class ClaudeGccFinder implements GccFinder {
     @Override
     public Result find(String city, String industry, List<String> knownCompanies) {
         String notes = search(city, industry, knownCompanies);
-        return new Result(structure(city, notes), MODEL);
+        return new Result(structure(city, notes), model);
     }
 
     private String search(String city, String industry, List<String> known) {
@@ -57,12 +57,12 @@ class ClaudeGccFinder implements GccFinder {
             """.formatted(city, scope, city, exclude, city, city);
 
         MessageCreateParams.Builder params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .addTool(WebSearchTool20260209.builder().maxUses(10L).build())
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"));
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model));
         StringBuilder text = new StringBuilder();
         Message response = call(params.build());
         for (int i = 0; ; i++) {
@@ -99,7 +99,7 @@ class ClaudeGccFinder implements GccFinder {
 
     private List<Candidate> structure(String city, String notes) {
         StructuredMessageCreateParams<CandidateList> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .outputConfig(CandidateList.class)
             .addUserMessage("""
@@ -110,8 +110,8 @@ class ClaudeGccFinder implements GccFinder {
                 %s
                 </notes>
                 """.formatted(notes))
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<CandidateList> response;
         try {

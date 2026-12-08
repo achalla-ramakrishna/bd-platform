@@ -115,6 +115,11 @@ or create a key at console.anthropic.com (API keys). Deploy logs then show
 **Add from LinkedIn** still works as a form filled in by hand, and research is
 switched off.
 
+**Which model.** Every AI feature uses `CLAUDE_MODEL`, Claude Haiku 5.5 (`claude-haiku-5-5`, $0.10 / $0.50 per
+million tokens in / out) when it is not set. For better research and writing at a higher cost, set
+`CLAUDE_MODEL=claude-sonnet-5-5` ($2 / $10) or `claude-opus-5-5` ($4 / $20). The deploy log lines above name the
+model in use. Haiku calls go without server-side fallbacks, which Haiku doesn't offer.
+
 If a feature says **"The Anthropic API key was rejected (401)"**, the deploy log line
 `AI profile reading: ENABLED (...). Anthropic key: ...` shows what the app received:
 whether it starts `sk-ant-`, its length and its last 4 characters (never the key).

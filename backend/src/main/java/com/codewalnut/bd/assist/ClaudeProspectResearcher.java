@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.Message;
@@ -26,7 +25,7 @@ import com.codewalnut.bd.reporting.ProspectContextQueries;
  */
 class ClaudeProspectResearcher implements ProspectResearcher {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
     private static final int MAX_CONTINUATIONS = 3;
 
     static final String PRIVACY = """
@@ -38,8 +37,9 @@ class ClaudeProspectResearcher implements ProspectResearcher {
 
     private final AnthropicClient client;
 
-    ClaudeProspectResearcher(AnthropicClient client) {
+    ClaudeProspectResearcher(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -51,7 +51,7 @@ class ClaudeProspectResearcher implements ProspectResearcher {
     public Result research(ProspectContextQueries.Context ctx) {
         Map<String, Source> sources = new LinkedHashMap<>();
         String notes = webResearch(ctx, sources);
-        return new Result(brief(ctx, notes), new ArrayList<>(sources.values()), MODEL);
+        return new Result(brief(ctx, notes), new ArrayList<>(sources.values()), model);
     }
 
     // ---- Call 1: web research --------------------------------------------------------------------------------------
@@ -78,13 +78,13 @@ class ClaudeProspectResearcher implements ProspectResearcher {
                 p.company() == null ? "an unknown company" : p.company(), p.city() == null ? "" : " (" + p.city() + ")", PRIVACY);
 
         MessageCreateParams.Builder params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             // LinkedIn is never read (ADR-0005): its pages are left out of the search.
             .addTool(WebSearchTool20260209.builder().maxUses(6L).blockedDomains(List.of("linkedin.com")).build())
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"));
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model));
 
         StringBuilder text = new StringBuilder();
         Message response = call(params.build());
@@ -177,12 +177,12 @@ class ClaudeProspectResearcher implements ProspectResearcher {
             """.formatted(ClaudeAccountResearcher.OFFERS, PRIVACY, records(ctx), notes);
 
         StructuredMessageCreateParams<BriefOut> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .outputConfig(BriefOut.class)
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<BriefOut> response;
         try {

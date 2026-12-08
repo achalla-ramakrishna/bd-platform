@@ -12,14 +12,18 @@ class AssistConfig {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AssistConfig.class);
 
+    /** The Claude model every assisted feature uses: CLAUDE_MODEL, Claude Haiku 5.5 by default (the cheapest). */
+    @Value("${app.ai.model:claude-haiku-5-5}")
+    private String model;
+
     @Bean
     ProfileReader profileReader(@Value("${app.ai.anthropic-api-key:}") String apiKey) {
         if (apiKey == null || apiKey.isBlank()) {
             LOG.info("AI profile reading and account research: DISABLED (no ANTHROPIC_API_KEY).");
             return new DisabledProfileReader();
         }
-        LOG.info("AI profile reading: ENABLED ({}). Anthropic key: {}", ClaudeProfileReader.MODEL, hint(apiKey));
-        return new ClaudeProfileReader(client(apiKey));
+        LOG.info("AI profile reading: ENABLED ({}). Anthropic key: {}", model, hint(apiKey));
+        return new ClaudeProfileReader(client(apiKey), model);
     }
 
     @Bean
@@ -27,8 +31,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledAccountResearcher();
         }
-        LOG.info("AI account research: ENABLED ({} with web search).", ClaudeAccountResearcher.MODEL);
-        return new ClaudeAccountResearcher(client(apiKey));
+        LOG.info("AI account research: ENABLED ({} with web search).", model);
+        return new ClaudeAccountResearcher(client(apiKey), model);
     }
 
     @Bean
@@ -36,7 +40,7 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledCallPrepWriter();
         }
-        return new ClaudeCallPrepWriter(client(apiKey));
+        return new ClaudeCallPrepWriter(client(apiKey), model);
     }
 
     @Bean
@@ -44,7 +48,7 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledSequenceWriter();
         }
-        return new ClaudeSequenceWriter(client(apiKey));
+        return new ClaudeSequenceWriter(client(apiKey), model);
     }
 
     @Bean
@@ -52,8 +56,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledReplyReader();
         }
-        LOG.info("BD agent replies: ENABLED ({}, no tools).", ClaudeReplyReader.MODEL);
-        return new ClaudeReplyReader(client(apiKey));
+        LOG.info("BD agent replies: ENABLED ({}, no tools).", model);
+        return new ClaudeReplyReader(client(apiKey), model);
     }
 
     @Bean
@@ -61,8 +65,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledProspectResearcher();
         }
-        LOG.info("BD agent research: ENABLED ({} with web search, LinkedIn excluded).", ClaudeProspectResearcher.MODEL);
-        return new ClaudeProspectResearcher(client(apiKey));
+        LOG.info("BD agent research: ENABLED ({} with web search, LinkedIn excluded).", model);
+        return new ClaudeProspectResearcher(client(apiKey), model);
     }
 
     @Bean
@@ -70,8 +74,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledGccFinder();
         }
-        LOG.info("Find GCCs: ENABLED ({} with web search).", ClaudeGccFinder.MODEL);
-        return new ClaudeGccFinder(client(apiKey));
+        LOG.info("Find GCCs: ENABLED ({} with web search).", model);
+        return new ClaudeGccFinder(client(apiKey), model);
     }
 
     @Bean
@@ -79,8 +83,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledNoteReader();
         }
-        LOG.info("BD assistant: ENABLED ({}).", ClaudeNoteReader.MODEL);
-        return new ClaudeNoteReader(client(apiKey));
+        LOG.info("BD assistant: ENABLED ({}).", model);
+        return new ClaudeNoteReader(client(apiKey), model);
     }
 
     @Bean
@@ -88,8 +92,8 @@ class AssistConfig {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledCoach();
         }
-        LOG.info("Walnut chat: ENABLED ({}).", ClaudeCoach.MODEL);
-        return new ClaudeCoach(client(apiKey));
+        LOG.info("Walnut chat: ENABLED ({}).", model);
+        return new ClaudeCoach(client(apiKey), model);
     }
 
     private static com.anthropic.client.AnthropicClient client(String apiKey) {

@@ -5,7 +5,6 @@ import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
@@ -19,12 +18,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
  */
 class ClaudeReplyReader implements ReplyReader {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     private final AnthropicClient client;
 
-    ClaudeReplyReader(AnthropicClient client) {
+    ClaudeReplyReader(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -85,12 +85,12 @@ class ClaudeReplyReader implements ReplyReader {
                 r.history().isEmpty() ? "(none recorded)" : String.join("\n", r.history()), r.reply());
 
         StructuredMessageCreateParams<ReadingOut> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(4000L)
             .outputConfig(ReadingOut.class)
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<ReadingOut> response;
         try {
@@ -109,7 +109,7 @@ class ClaudeReplyReader implements ReplyReader {
         }
         String confidence = out.confidence() == null ? "LOW" : out.confidence().trim().toUpperCase(Locale.ROOT);
         return new Reading(kind, confidence, blankToNull(out.summary()), date(out.revisitOn()), blankToNull(out.referralName()),
-            blankToNull(out.referralRole()), blankToNull(out.nextStep()), blankToNull(out.answer()), MODEL);
+            blankToNull(out.referralRole()), blankToNull(out.nextStep()), blankToNull(out.answer()), model);
     }
 
     static String firstName(String name) {

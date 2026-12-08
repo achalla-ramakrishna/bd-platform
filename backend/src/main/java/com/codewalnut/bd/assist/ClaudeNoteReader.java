@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Locale;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.models.messages.Base64ImageSource;
 import com.anthropic.models.messages.ContentBlockParam;
@@ -23,7 +22,7 @@ import com.codewalnut.bd.shared.RuleViolationException;
 /** Claude reads the pasted note or screenshots and returns the touch as structured output (ADR-0013). */
 class ClaudeNoteReader implements NoteReader {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     private static final String INSTRUCTIONS = """
         You help CodeWalnut's business development team keep their records up to date. A team member has \
@@ -169,8 +168,9 @@ class ClaudeNoteReader implements NoteReader {
 
     private final AnthropicClient client;
 
-    ClaudeNoteReader(AnthropicClient client) {
+    ClaudeNoteReader(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -180,7 +180,7 @@ class ClaudeNoteReader implements NoteReader {
 
     @Override
     public Reading read(Request request) {
-        StructuredMessageCreateParams<NoteFields> params = params(request);
+        StructuredMessageCreateParams<NoteFields> params = params(request, model);
         NoteFields f;
         try {
             StructuredMessage<NoteFields> response = client.messages().create(params);
@@ -196,7 +196,7 @@ class ClaudeNoteReader implements NoteReader {
     }
 
     /** The request to Claude. Building it checks the output schema, so tests can call it without the API. */
-    static StructuredMessageCreateParams<NoteFields> params(Request request) {
+    static StructuredMessageCreateParams<NoteFields> params(Request request, String model) {
         List<ContentBlockParam> content = new ArrayList<>();
         for (Image image : request.images()) {
             content.add(ContentBlockParam.ofImage(Base64ImageSource.builder()
@@ -221,12 +221,12 @@ class ClaudeNoteReader implements NoteReader {
         content.add(ContentBlockParam.ofText(TextBlockParam.builder().text(text.toString()).build()));
 
         return MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .outputConfig(NoteFields.class)
             .addUserMessageOfContentBlockParams(content)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
     }
 

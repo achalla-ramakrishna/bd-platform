@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.Message;
@@ -26,7 +25,7 @@ import com.codewalnut.bd.reporting.ResearchContextQueries;
  */
 class ClaudeAccountResearcher implements AccountResearcher {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
     private static final int MAX_CONTINUATIONS = 3;
 
     /** What CodeWalnut sells (business requirements and the 2027-2028 plan). */
@@ -45,8 +44,9 @@ class ClaudeAccountResearcher implements AccountResearcher {
 
     private final AnthropicClient client;
 
-    ClaudeAccountResearcher(AnthropicClient client) {
+    ClaudeAccountResearcher(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -59,7 +59,7 @@ class ClaudeAccountResearcher implements AccountResearcher {
         Map<String, Source> sources = new LinkedHashMap<>();
         String notes = webResearch(ctx, sources);
         Summary summary = summarise(ctx, notes, sources);
-        return new Result(summary, new ArrayList<>(sources.values()), MODEL);
+        return new Result(summary, new ArrayList<>(sources.values()), model);
     }
 
     // ---- Call 1: web research ------------------------------------------------------------------
@@ -83,12 +83,12 @@ class ClaudeAccountResearcher implements AccountResearcher {
             """.formatted(a.parentCompany(), a.domain(), a.city(), a.city());
 
         MessageCreateParams.Builder params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .addTool(WebSearchTool20260209.builder().maxUses(8L).build())
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"));
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model));
 
         StringBuilder text = new StringBuilder();
         Message response = call(params.build());
@@ -187,12 +187,12 @@ class ClaudeAccountResearcher implements AccountResearcher {
             """.formatted(OFFERS, records(ctx), notes);
 
         StructuredMessageCreateParams<SummaryOut> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .outputConfig(SummaryOut.class)
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<SummaryOut> response;
         try {

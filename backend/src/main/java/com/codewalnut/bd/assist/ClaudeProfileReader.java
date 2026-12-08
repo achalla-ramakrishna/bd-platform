@@ -5,7 +5,6 @@ import java.util.Base64;
 import java.util.List;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.models.messages.Base64ImageSource;
 import com.anthropic.models.messages.ContentBlockParam;
@@ -21,7 +20,7 @@ import com.codewalnut.bd.shared.RuleViolationException;
 /** Claude reads the pasted profile and returns the fields as structured output. */
 class ClaudeProfileReader implements ProfileReader {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     private static final String INSTRUCTIONS = """
         You help CodeWalnut's business development team add one person to their contacts. The user has \
@@ -58,8 +57,9 @@ class ClaudeProfileReader implements ProfileReader {
 
     private final AnthropicClient client;
 
-    ClaudeProfileReader(AnthropicClient client) {
+    ClaudeProfileReader(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -87,13 +87,13 @@ class ClaudeProfileReader implements ProfileReader {
         content.add(ContentBlockParam.ofText(TextBlockParam.builder().text(text.toString()).build()));
 
         StructuredMessageCreateParams<ProfileFields> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .outputConfig(ProfileFields.class)
             .addUserMessageOfContentBlockParams(content)
             // If a safety classifier declines, the API retries on a suitable fallback model instead of stopping.
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
 
         ProfileFields fields;

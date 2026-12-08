@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Locale;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
@@ -20,7 +19,7 @@ import com.codewalnut.bd.shared.RuleViolationException;
 /** Walnut's replies from Claude, as structured output (ADR-0015, following ADR-0009). */
 class ClaudeCoach implements Coach {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     static final String SYSTEM = """
         You are Walnut, the business development agent of CodeWalnut, a software engineering company that \
@@ -94,8 +93,9 @@ class ClaudeCoach implements Coach {
 
     private final AnthropicClient client;
 
-    ClaudeCoach(AnthropicClient client) {
+    ClaudeCoach(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -107,7 +107,7 @@ class ClaudeCoach implements Coach {
     public Reply reply(Request request) {
         ReplyFields f;
         try {
-            StructuredMessage<ReplyFields> response = client.messages().create(params(request));
+            StructuredMessage<ReplyFields> response = client.messages().create(params(request, model));
             if (response.stopReason().map(StopReason.REFUSAL::equals).orElse(false)) {
                 throw new RuleViolationException(List.of("Walnut could not answer that. Try asking another way."));
             }
@@ -130,19 +130,19 @@ class ClaudeCoach implements Coach {
     }
 
     /** The request to Claude; building it checks the output schema, so tests can call it without the API. */
-    static StructuredMessageCreateParams<ReplyFields> params(Request r) {
+    static StructuredMessageCreateParams<ReplyFields> params(Request r, String model) {
         String day = r.today().format(DateTimeFormatter.ISO_LOCAL_DATE) + " ("
             + r.today().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + ")";
         var b = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(16000L)
             .system(SYSTEM + "\nToday: " + day + "\nYou are talking with: " + r.name()
                 + "\nChannel codes: " + String.join(", ", r.channels())
                 + "\nOutcome codes: " + String.join(", ", r.outcomes())
                 + "\n\n<bd_snapshot>\n" + r.snapshot() + "\n</bd_snapshot>")
             .outputConfig(ReplyFields.class)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"));
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model));
         for (Turn t : r.history()) {
             if ("WALNUT".equals(t.author())) {
                 b.addAssistantMessage(t.text());

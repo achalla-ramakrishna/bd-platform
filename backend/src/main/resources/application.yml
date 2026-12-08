@@ -49,6 +49,9 @@ management:
 app:
   ai:
     anthropic-api-key: ${ANTHROPIC_API_KEY:}
+    # The Claude model for every AI feature. Haiku 5.5 costs $0.10 / $0.50 per million tokens in / out;
+    # set CLAUDE_MODEL=claude-sonnet-5-5 ($2 / $10) or claude-opus-5-5 ($4 / $20) for better quality.
+    model: ${CLAUDE_MODEL:claude-haiku-5-5}
   # Walnut, the BD agent (ADR-0015): who it works with, when it writes the morning plan, links in emails.
   walnut:
     roles: ${WALNUT_ROLES:ADMIN}

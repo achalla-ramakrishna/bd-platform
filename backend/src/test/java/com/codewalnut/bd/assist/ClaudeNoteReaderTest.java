@@ -30,7 +30,7 @@ class ClaudeNoteReaderTest {
 
     @Test
     void theRequestAndItsSchemaBuild() {
-        var params = ClaudeNoteReader.params(REQUEST);
+        var params = ClaudeNoteReader.params(REQUEST, "claude-haiku-5-5");
         assertThat(params.toString()).contains("Event role codes").contains("Interview status codes");
     }
 

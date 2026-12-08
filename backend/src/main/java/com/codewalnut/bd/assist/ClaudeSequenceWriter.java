@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.anthropic.client.AnthropicClient;
-import com.anthropic.core.JsonValue;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
@@ -15,12 +14,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 /** The copy agent for email sequences (ADR-0025): one structured Claude call, no tools. */
 class ClaudeSequenceWriter implements SequenceWriter {
 
-    static final String MODEL = "claude-opus-5-5";
+    private final String model;
 
     private final AnthropicClient client;
 
-    ClaudeSequenceWriter(AnthropicClient client) {
+    ClaudeSequenceWriter(AnthropicClient client, String model) {
         this.client = client;
+        this.model = model;
     }
 
     @Override
@@ -76,12 +76,12 @@ class ClaudeSequenceWriter implements SequenceWriter {
                 r.brief() == null ? "(no research yet: keep it general and short)" : r.brief(),
                 r.history().isEmpty() ? "(none recorded)" : String.join("\n", r.history()), steps);
         StructuredMessageCreateParams<EmailsOut> params = MessageCreateParams.builder()
-            .model(MODEL)
+            .model(model)
             .maxTokens(8000L)
             .outputConfig(EmailsOut.class)
             .addUserMessage(prompt)
-            .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
-            .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
+            .putAllAdditionalHeaders(Fallbacks.headers(model))
+            .putAllAdditionalBodyProperties(Fallbacks.body(model))
             .build();
         StructuredMessage<EmailsOut> response;
         try {
@@ -103,6 +103,6 @@ class ClaudeSequenceWriter implements SequenceWriter {
             }
             emails.add(new Email(s.position(), e.subject().strip(), e.body().strip()));
         }
-        return new Result(emails, MODEL);
+        return new Result(emails, model);
     }
 }
