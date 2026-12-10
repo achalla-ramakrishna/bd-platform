@@ -45,6 +45,9 @@ explains them.
 | prospecting, contacts | V24 | The reply agent (ADR-0024): `prospect_reply`, one row per reply read (from Gmail on a GTN track, or pasted on a conversation or GTN contact): the text, the agent's kind, confidence, summary, revisit date, referral, next step and draft answer, the kind the owner confirmed and the answer they sent, whether the person was opted out; `connection` gains `opted_out`, `opted_out_at` |
 | prospecting | V25 | Email sequences (ADR-0025): `email_sequence` and `email_sequence_step` (the team's templates, up to 4 steps, one generic sequence seeded), `sequence_enrolment` (a contact in a sequence: owner, address, consent basis, status, next step and date, Gmail thread, unsubscribe token, why it waits or ended), `sequence_email` (each email: the agent's text, the approved text, sent or skipped, Gmail ids), `email_suppression` (addresses never emailed again) |
 | prospecting | V26 | The ops agent (ADR-0026): `call_prep`, one row per call prepared (a conversation or a GTN track): the call date, the brief and the draft opportunity (JSON), the opportunity created from it, who asked |
+| opportunities | V27 | New lead (ADR-0027): `opportunity.lead_source` (inbound, referral, LinkedIn, event, network, prospecting, sequence, partner, other) and `lead_source_detail` |
+| pulse | V28 | GCC Pulse (ADR-0028): `pulse_item` (kind, headline, summary, company, city, dates, source link and site, why it matters, matched account, from the sweep or shared by a person; unique by link and by headline) and `pulse_sweep` (each sweep and refresh, with what it found) |
+| home | V29 | Home (ADR-0029): `home_brief`, the day's AI read per person and scope (team or mine) |
 
 ## Keys that carry business rules
 

@@ -157,6 +157,11 @@ class OpportunityRepository {
             .param("allocation", r.allocationPercent()).param("rate", r.rateInr()).param("unit", r.rateUnit());
     }
 
+    void setLeadSource(long id, String source, String detail) {
+        jdbc.sql("UPDATE opportunity SET lead_source = :s, lead_source_detail = :d WHERE id = :id")
+            .param("s", source).param("d", detail).param("id", id).update();
+    }
+
     boolean hasDeploymentRequests(long opportunityId) {
         return jdbc.sql("""
                 SELECT COUNT(*) FROM deployment_request d JOIN opportunity_requirement r ON r.id = d.requirement_id

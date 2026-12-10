@@ -36,6 +36,23 @@ class AssistConfig {
     }
 
     @Bean
+    InsightWriter insightWriter(@Value("${app.ai.anthropic-api-key:}") String apiKey) {
+        if (apiKey == null || apiKey.isBlank()) {
+            return new DisabledInsightWriter();
+        }
+        return new ClaudeInsightWriter(client(apiKey), model);
+    }
+
+    @Bean
+    PulseFinder pulseFinder(@Value("${app.ai.anthropic-api-key:}") String apiKey) {
+        if (apiKey == null || apiKey.isBlank()) {
+            return new DisabledPulseFinder();
+        }
+        LOG.info("GCC Pulse: ENABLED ({} with web search, LinkedIn excluded).", model);
+        return new ClaudePulseFinder(client(apiKey), model);
+    }
+
+    @Bean
     CallPrepWriter callPrepWriter(@Value("${app.ai.anthropic-api-key:}") String apiKey) {
         if (apiKey == null || apiKey.isBlank()) {
             return new DisabledCallPrepWriter();

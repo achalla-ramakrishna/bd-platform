@@ -331,7 +331,24 @@ export interface Opportunity {
   updatedAt: string;
   requirements: Requirement[];
   history: StageChange[];
+  /** Where the lead came from (ADR-0027). */
+  leadSource?: LeadSource | null;
+  leadSourceDetail?: string | null;
 }
+
+export type LeadSource = 'INBOUND' | 'REFERRAL' | 'LINKEDIN' | 'EVENT' | 'NETWORK' | 'PROSPECTING' | 'SEQUENCE' | 'PARTNER' | 'OTHER';
+
+export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
+  INBOUND: 'Inbound (they contacted us)',
+  REFERRAL: 'Referral',
+  LINKEDIN: 'LinkedIn',
+  EVENT: 'Event or conference',
+  NETWORK: 'Our network (GTN)',
+  PROSPECTING: 'Prospecting queue',
+  SEQUENCE: 'Email sequence',
+  PARTNER: 'Partner',
+  OTHER: 'Other',
+};
 
 export interface Activity {
   id: number;

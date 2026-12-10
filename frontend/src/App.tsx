@@ -17,6 +17,9 @@ import { ProspectingPage } from './pages/ProspectingPage';
 import { RepliesPage, useReplyInbox } from './pages/RepliesPage';
 import { SequencesPage } from './pages/SequencesPage';
 import { CallsPage } from './pages/CallPrep';
+import { NewLeadPage } from './pages/NewLeadPage';
+import { PulsePage } from './pages/PulsePage';
+import { HomePage } from './pages/HomePage';
 import { WhatsNewPage, useUnseenCount } from './pages/WhatsNewPage';
 import { NetworkTrackPage } from './pages/NetworkTrackPage';
 import { NavLink, Navigate, Route, Routes } from 'react-router';
@@ -53,7 +56,9 @@ export function App() {
     <div className="shell">
       <nav className="nav" aria-label="Main">
         <div className="brand">CodeWalnut <span>BD</span></div>
+        <NavLink to="/" end className="nav-home">Home</NavLink>
         <NavGroup label="Plan">
+          <NavLink to="/pulse">GCC Pulse</NavLink>
           <NavLink to="/walnut">Walnut</NavLink>
           <NavLink to="/strategy">Strategy</NavLink>
           <NavLink to="/heatmap">Heatmap</NavLink>
@@ -105,7 +110,7 @@ export function App() {
           </div>
         )}
         <Routes>
-          <Route path="/" element={<Navigate to="/pipeline" replace />} />
+          <Route path="/" element={<HomePage me={user} />} />
           <Route path="/strategy" element={<StrategyPage />} />
           <Route path="/pipeline" element={<PipelinePage me={user} />} />
           <Route path="/opportunities" element={<OpportunitiesPage me={user} />} />
@@ -126,6 +131,8 @@ export function App() {
           <Route path="/replies" element={<RepliesPage me={user} />} />
           <Route path="/sequences" element={<SequencesPage me={user} />} />
           <Route path="/calls" element={<CallsPage me={user} />} />
+          <Route path="/leads/new" element={<NewLeadPage me={user} />} />
+          <Route path="/pulse" element={<PulsePage me={user} />} />
           <Route path="/network" element={<NetworkPage me={user} />} />
           <Route path="/network/:id" element={<NetworkTrackPage me={user} />} />
           <Route path="/connections" element={<ConnectionsPage me={user} />} />

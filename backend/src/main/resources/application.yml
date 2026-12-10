@@ -81,6 +81,10 @@ app:
       window-end: ${AGENT_EMAIL_WINDOW_END:18}
       days: ${AGENT_EMAIL_DAYS:MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY}
       consent-bases: ${AGENT_EMAIL_CONSENT_BASES:EXISTING_RELATIONSHIP,CONSENTED,BUSINESS_CONTACT}
+  # GCC Pulse (ADR-0028): the daily sweep of public GCC news and events.
+  pulse:
+    sweep-enabled: ${PULSE_SWEEP:true}
+    cities: ${PULSE_CITIES:Bengaluru,Hyderabad,Pune,Chennai,Delhi NCR,Mumbai}
   # GTN, Go To Network (ADR-0017): thresholds the team can tune.
   gtn:
     unresponsive-days: ${GTN_UNRESPONSIVE_DAYS:7}

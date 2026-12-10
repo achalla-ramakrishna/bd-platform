@@ -838,6 +838,93 @@ paths:
         '201': { description: The prep, with opportunityId }
         '409': { description: Created already }
         '422': { description: No account linked, or the opportunity rules refused it }
+  /leads/match:
+    get:
+      tags: [leads]
+      operationId: matchLead
+      summary: Accounts matching a company or domain, with their open opportunities and people (ADR-0027)
+      parameters:
+        - { name: company, in: query, schema: { type: string } }
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: person, in: query, schema: { type: string } }
+      responses: { '200': { description: '{ accounts: [{ id, name, parentCompany, city, websiteDomain, openOpportunities: [{ id, name, stageLabel, ownerName }], contacts: [{ id, accountId, fullName, title, email }] }] }' } }
+  /leads:
+    post:
+      tags: [leads]
+      operationId: createLead
+      summary: A lead to an account, contact, opportunity (new or attached) and conversation, with its source (pipeline roles)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accountId: { type: integer, format: int64 }
+                newAccount: { type: object, properties: { name: { type: string }, parentCompany: { type: string }, city: { type: string }, websiteDomain: { type: string }, industry: { type: string } } }
+                contactId: { type: integer, format: int64 }
+                newContact: { type: object, properties: { fullName: { type: string }, title: { type: string }, persona: { type: string }, email: { type: string }, linkedinUrl: { type: string }, phone: { type: string } } }
+                opportunityId: { type: integer, format: int64 }
+                opportunityName: { type: string }
+                opportunityType: { type: string, enum: [STAFF_AUGMENTATION, PROJECT] }
+                need: { type: string }
+                source: { type: string, enum: [INBOUND, REFERRAL, LINKEDIN, EVENT, NETWORK, PROSPECTING, SEQUENCE, PARTNER, OTHER] }
+                sourceDetail: { type: string }
+                channel: { type: string, enum: [EMAIL, LINKEDIN_MESSAGE, CALL, MEETING, EVENT, REFERRAL] }
+                message: { type: string }
+      responses:
+        '201': { description: '{ accountId, accountCreated, contactId, contactCreated, opportunityId, opportunityCreated, conversationId }' }
+        '422': { description: Problems listed together }
+  /leads/source/{opportunityId}:
+    put:
+      tags: [leads]
+      operationId: setLeadSource
+      parameters: [ { name: opportunityId, in: path, required: true, schema: { type: integer, format: int64 } } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { source: { type: string }, detail: { type: string } } } } } }
+      responses: { '200': { description: Saved } }
+  /pulse:
+    get:
+      tags: [pulse]
+      operationId: pulseFeed
+      summary: GCC news and events, newest first; upcoming events stay (ADR-0028)
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [NEW_CENTRE, EXPANSION, LEADERSHIP, HIRING, EVENT, DEAL, OTHER] } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: days, in: query, schema: { type: integer, default: 30 } }
+      responses: { '200': { description: '{ items: [{ id, kind, title, summary, company, city, happenedOn, eventOn, url, sourceName, whyItMatters, accountId, accountName, origin, sharedBy, createdAt }], cities, enabled, refreshesLeftToday, lastSweepAt, lastSweepError }' } }
+  /pulse/share:
+    post:
+      tags: [pulse]
+      operationId: pulseShare
+      summary: Share a post or article (pasted text read by the agent; or fields by hand when it is off)
+      responses: { '201': { description: The item }, '409': { description: Already in Pulse } }
+  /pulse/refresh:
+    post:
+      tags: [pulse]
+      operationId: pulseRefresh
+      summary: Run the sweep now (pipeline roles, 3 times a day)
+      responses: { '200': { description: '{ found, added, error }' } }
+  /pulse/{id}:
+    delete:
+      tags: [pulse]
+      operationId: pulseHide
+      summary: Hide an item (BD leads, Leadership, Admins)
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer, format: int64 } } ]
+      responses: { '200': { description: Hidden } }
+  /home:
+    get:
+      tags: [home]
+      operationId: home
+      summary: The morning dashboard (ADR-0029); scope TEAM (managers' default) or MINE
+      parameters: [ { name: scope, in: query, schema: { type: string, enum: [TEAM, MINE] } } ]
+      responses: { '200': { description: '{ scope, canSeeTeam, name, day, kpis, waiting, activity, streak, funnel, sources, atRisk, brief: { headline, insights, moves }, briefSource, refreshesLeft, pulse, events }' } }
+  /home/refresh:
+    post:
+      tags: [home]
+      operationId: homeRefresh
+      summary: Write the AI read again (5 times a day)
+      parameters: [ { name: scope, in: query, schema: { type: string, enum: [TEAM, MINE] } } ]
+      responses: { '200': { description: As GET /home } }
   /network/tracks:
     get:
       tags: [network]

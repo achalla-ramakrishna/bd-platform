@@ -57,6 +57,25 @@ public class OpportunityService {
         this.audit = audit;
     }
 
+    /** Where leads come from (ADR-0027). */
+    public static final Set<String> LEAD_SOURCES = Set.of("INBOUND", "REFERRAL", "LINKEDIN", "EVENT", "NETWORK", "PROSPECTING",
+        "SEQUENCE", "PARTNER", "OTHER");
+
+    /** Records where an opportunity's lead came from (ADR-0027). */
+    @Transactional
+    public void setLeadSource(long id, String source, String detail, CurrentUser user) {
+        repo.load(id).orElseThrow(() -> new NotFoundException("Opportunity", id));
+        if (source == null || !LEAD_SOURCES.contains(source)) {
+            throw new RuleViolationException(List.of("Choose where the lead came from."));
+        }
+        String d = detail == null || detail.isBlank() ? null : detail.strip();
+        if (d != null && d.length() > 200) {
+            throw new RuleViolationException(List.of("Keep the lead source detail under 200 characters."));
+        }
+        repo.setLeadSource(id, source, d);
+        audit.record("opportunity", id, AuditLog.Action.UPDATE, Map.of("leadSource", source), user.id());
+    }
+
     @Transactional
     public long create(Input in, CurrentUser user) {
         var stages = repo.stages();

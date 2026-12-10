@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ApiError, api, canEditFulfilment, canEditPipeline,
-  type Contact, type Me, type Opportunity, type OpportunityType, type Requirement,
+  type Contact, type Me, type Opportunity, type OpportunityType, type Requirement, LEAD_SOURCE_LABELS,
 } from '../lib/api';
 import { formatDate, formatInr, humanise } from '../lib/format';
 import { typeLabel, useReference } from './PipelinePage';
@@ -160,6 +160,7 @@ function OpportunityEditor({ me, existing }: { me: Me; existing?: Opportunity })
             <p className="lead">
               <Link to={`/accounts/${existing.accountId}`}>{existing.accountName}</Link> · {typeLabel(existing.type)} ·{' '}
               owner {existing.ownerName}
+              {existing.leadSource && <> · lead from {LEAD_SOURCE_LABELS[existing.leadSource]}{existing.leadSourceDetail ? ` (${existing.leadSourceDetail})` : ''}</>}
             </p>
           )}
         </div>

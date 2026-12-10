@@ -48,6 +48,21 @@ public class ContactRegistry {
             .param("a", accountId).param("n", fullName.trim()).query(Long.class).optional();
     }
 
+    public record Person(long id, long accountId, String fullName, String title, String email) {}
+
+    /** Contacts at these accounts, people whose name contains {@code name} first (for matching a new lead). */
+    public java.util.List<Person> atAccounts(java.util.Collection<Long> accountIds, String name, int limit) {
+        if (accountIds.isEmpty()) {
+            return java.util.List.of();
+        }
+        return jdbc.sql("""
+                SELECT id, account_id, full_name, title, email FROM contact WHERE account_id IN (:a) AND NOT opted_out
+                ORDER BY (:n <> '' AND full_name LIKE :like) DESC, full_name LIMIT :limit
+                """).param("a", accountIds).param("n", name == null ? "" : name.trim())
+            .param("like", "%" + (name == null ? "" : name.trim()) + "%").param("limit", limit)
+            .query((rs, n) -> new Person(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5))).list();
+    }
+
     public java.util.Optional<Long> accountOf(long contactId) {
         return jdbc.sql("SELECT account_id FROM contact WHERE id = :id").param("id", contactId).query(Long.class).optional();
     }

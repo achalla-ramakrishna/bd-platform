@@ -234,6 +234,12 @@ connection (GTN → My profile page → Connect Google). Optional: `AGENT_EMAIL_
 Monday to Friday), `AGENT_EMAIL_CONSENT_BASES` (default `EXISTING_RELATIONSHIP,CONSENTED,BUSINESS_CONTACT`; set
 what the legal review allows), `AGENT_EMAIL_RUN_MINUTES` (default 15).
 
+### GCC Pulse (ADR-0028)
+
+Uses `ANTHROPIC_API_KEY`; the sweep runs at 06:15 IST on weekdays (one research call with up to 8 web searches,
+LinkedIn excluded). Optional: `PULSE_CITIES` (default `Bengaluru,Hyderabad,Pune,Chennai,Delhi NCR,Mumbai`),
+`PULSE_SWEEP=false` to stop the morning sweep. Home's AI read (ADR-0029) is one small call per person a day.
+
 ### Call prep (ADR-0026)
 
 Uses `ANTHROPIC_API_KEY`. Optional: `AGENT_CALL_PREP_PER_DAY` (default 50).

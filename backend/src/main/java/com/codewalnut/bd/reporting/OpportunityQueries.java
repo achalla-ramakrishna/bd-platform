@@ -34,14 +34,14 @@ public class OpportunityQueries {
                               String needSummary, LocalDate targetStartDate, String lossReasonCode,
                               String scopeSummary, String pricingModel, BigDecimal estimateInr, String teamShape,
                               String timeline, int version, Instant updatedAt, List<Requirement> requirements,
-                              List<StageChange> history) {}
+                              List<StageChange> history, String leadSource, String leadSourceDetail) {}
 
     private static final String SELECT = """
         SELECT o.id, o.account_id, a.name AS account_name, o.name, o.opportunity_type, o.owner_user_id,
             u.full_name AS owner_name, o.stage_code, s.label AS stage_label, s.outcome, o.value_inr, o.probability,
             o.expected_close_date, o.decision_maker_contact_id, c.full_name AS dm_name, o.need_summary,
             o.target_start_date, o.loss_reason_code, o.scope_summary, o.pricing_model, o.estimate_inr,
-            o.team_shape, o.timeline, o.version, o.updated_at
+            o.team_shape, o.timeline, o.version, o.updated_at, o.lead_source, o.lead_source_detail
         FROM opportunity o
         JOIN account a ON a.id = o.account_id
         JOIN app_user u ON u.id = o.owner_user_id
@@ -108,7 +108,7 @@ public class OpportunityQueries {
             o.stage(), o.stageLabel(), o.stageOutcome(), o.valueInr(), o.probability(), o.weightedValueInr(),
             o.expectedCloseDate(), o.decisionMakerContactId(), o.decisionMakerName(), o.needSummary(),
             o.targetStartDate(), o.lossReasonCode(), o.scopeSummary(), o.pricingModel(), o.estimateInr(),
-            o.teamShape(), o.timeline(), o.version(), o.updatedAt(), r, o.history());
+            o.teamShape(), o.timeline(), o.version(), o.updatedAt(), r, o.history(), o.leadSource(), o.leadSourceDetail());
     }
 
     private Opportunity map(java.sql.ResultSet rs, List<Requirement> requirements, List<StageChange> history)
@@ -125,7 +125,8 @@ public class OpportunityQueries {
             rs.getObject("target_start_date", LocalDate.class), rs.getString("loss_reason_code"),
             rs.getString("scope_summary"), rs.getString("pricing_model"), rs.getBigDecimal("estimate_inr"),
             rs.getString("team_shape"), rs.getString("timeline"), rs.getInt("version"),
-            rs.getTimestamp("updated_at").toInstant(), requirements, history);
+            rs.getTimestamp("updated_at").toInstant(), requirements, history, rs.getString("lead_source"),
+            rs.getString("lead_source_detail"));
     }
 
     private Map<Long, List<Requirement>> requirements(List<Long> opportunityIds) {

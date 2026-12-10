@@ -266,6 +266,17 @@ their Gmail within caps, with one-click unsubscribe, stopping on a reply.
 opportunity, created in one click (Network → Calls). Next: evals and measured
 autonomy (step 6).
 
+## 15. New lead, GCC Pulse and Home (Built)
+
+- **New lead** (ADR-0027): one form from a lead to an account, contact, opportunity and conversation; matches what we
+  already have and attaches to an open opportunity; records the lead source.
+- **GCC Pulse** (ADR-0028): GCC news and events from public sources every weekday morning, and posts people share.
+- **Home** (ADR-0029): the landing page: real numbers, an AI read, today's moves, trends, deals going quiet, lead
+  sources and GCC Pulse.
+
+Next, from the lead-to-customer plan: a qualification card on deals, win/loss reasons and a conversion report, one
+Today inbox, global search and a simpler menu; then an AI proposal draft and a vendor onboarding checklist.
+
 ## Outside the platform
 
 - Vendor kit: one-page company write-up, 3 to 5 case studies, engagement

@@ -34,5 +34,8 @@ Status values: **Proposed** (under review), **Accepted**, **Superseded by ADR-nn
 | [0024](0024-reply-agent.md) | The reply agent: reads replies, sorts them, drafts the answer; a person confirms | Accepted |
 | [0025](0025-email-sequences.md) | Email sequences: the agent writes, the owner approves once, the app sends within guardrails (sending off until legal review) | Accepted |
 | [0026](0026-call-prep-agent.md) | The ops agent: a call-prep brief and a draft opportunity when a call is booked | Accepted |
+| [0027](0027-new-lead.md) | New lead: one form from a lead to an opportunity, matched to what we already have | Accepted |
+| [0028](0028-gcc-pulse.md) | GCC Pulse: a daily feed of GCC news and events from public sources, plus posts people share | Accepted |
+| [0029](0029-home-dashboard.md) | Home: a dashboard that starts the BD day, with real numbers and an AI read of them | Accepted |
 
 Template: Context → Decision → Alternatives considered → Consequences.

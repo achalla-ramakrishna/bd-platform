@@ -48,4 +48,15 @@ public class Conversations {
         var c = queries.get(conversationId);
         service.change(conversationId, new ConversationService.Change(null, c.nextStep(), c.nextStepDue(), null, opportunityId, null), user);
     }
+
+    /**
+     * Opens a conversation for a new lead (ADR-0027): the lead's message is the first touch (they reached out, so it
+     * counts as a reply) and the next step is to answer them.
+     */
+    public long startFromLead(long accountId, long contactId, String topic, String channel, String summary, LocalDate on,
+                              LocalDate replyBy, CurrentUser user) {
+        String t = topic.length() > 200 ? topic.substring(0, 200) : topic;
+        return service.start(new ConversationService.Start(accountId, contactId, null, t, channel, on, summary, "REPLIED",
+            "Reply to the lead", replyBy, null), user);
+    }
 }

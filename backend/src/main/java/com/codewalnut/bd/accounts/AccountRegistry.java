@@ -174,6 +174,13 @@ public class AccountRegistry {
             .list();
     }
 
+    /** The account with this website domain and city (its natural key, BR-BD-01), if any. */
+    public java.util.Optional<Long> findByKey(String websiteDomain, String city) {
+        AccountKey key = new AccountKey(websiteDomain, city);
+        return jdbc.sql("SELECT id FROM account WHERE website_domain = :d AND city = :c").param("d", key.domain())
+            .param("c", city == null ? "" : city.trim()).query(Long.class).optional();
+    }
+
     public boolean exists(long accountId) {
         return jdbc.sql("SELECT COUNT(*) FROM account WHERE id = :id").param("id", accountId).query(Integer.class).single() > 0;
     }

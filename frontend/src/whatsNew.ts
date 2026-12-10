@@ -15,6 +15,30 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: '2026-12-10-home',
+    date: '2026-12-10',
+    title: 'Home: your BD day on one screen',
+    summary: 'BeeDi now opens on Home: an AI read of your numbers, today\'s three moves, pipeline and outreach trends, deals going quiet, where leads come from, what\'s waiting for you, and GCC news. Leads see the team; switch to Mine any time.',
+    steps: ['Open BeeDi: Home is the first page.', 'Start with Today\'s moves; click a number to open the page behind it.'],
+    link: { to: '/', label: 'Open Home' },
+  },
+  {
+    id: '2026-12-10-gcc-pulse',
+    date: '2026-12-10',
+    title: 'GCC Pulse: GCC news and events every morning',
+    summary: 'New centres, expansions, leadership moves, hiring and events in our cities, gathered every weekday from public news and event sites, each with why it matters and its source. Share what you see, LinkedIn posts included, by pasting them.',
+    steps: ['Plan → GCC Pulse.', 'Open the account, or "Add as a lead" for a company we don\'t have.', 'Share news: paste a post or article.'],
+    link: { to: '/pulse', label: 'Open GCC Pulse' },
+  },
+  {
+    id: '2026-12-10-new-lead',
+    date: '2026-12-10',
+    title: 'New lead: from a lead to the pipeline in a minute',
+    summary: 'Paste the lead\'s email and BeeDi fills the form, shows what we already have for the company, and lets you attach the lead to an open opportunity or start a new one, with where the lead came from.',
+    steps: ['Home → + New lead (or Opportunities → New lead).', 'Paste the email → Fill the form from this.', 'Pick the account, person and opportunity, choose the lead source, Add the lead.'],
+    link: { to: '/leads/new', label: 'Add a lead' },
+  },
+  {
     id: '2026-11-22-walnut-plan-first',
     date: '2026-11-22',
     title: 'Walnut shows your newest plan first',

@@ -29,6 +29,7 @@ export function OpportunitiesPage({ me }: { me: Me }) {
         <h1>Opportunities</h1>
         <div className="actions">
           {editable && !adding && <button type="button" onClick={() => setAdding(true)}>New requirement</button>}
+          {editable && <Link className="button" to="/leads/new">New lead</Link>}
           {editable && <Link className="button secondary" to="/opportunities/new">New opportunity</Link>}
         </div>
       </div>
