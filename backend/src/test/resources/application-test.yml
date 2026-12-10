@@ -3,6 +3,12 @@ spring:
     url: ${TEST_DATABASE_URL:jdbc:mysql://localhost:3306/bd_platform_test}
     username: ${TEST_DATABASE_USERNAME:bd}
     password: ${TEST_DATABASE_PASSWORD:bd}
+    # Each test class with its own stand-in beans starts its own application and keeps it cached; small pools keep
+    # them all within MySQL's default 151 connections.
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0
+      idle-timeout: 10000
 app:
   pulse:
     sweep-enabled: false
