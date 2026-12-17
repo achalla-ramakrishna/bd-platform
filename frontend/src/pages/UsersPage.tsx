@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROLE_LABELS, api, type Me, type Role, type UserView } from '../lib/api';
 import { formatDate } from '../lib/format';
+import { ErrorNote } from './gtn';
 
 const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
@@ -12,15 +14,21 @@ export function UsersPage({ me }: { me: Me }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   });
 
+  const [adding, setAdding] = useState(false);
+
   if (!me.roles.includes('ADMIN')) return <p>Only Admins can manage users.</p>;
 
   return (
     <>
-      <h1>Users and roles</h1>
+      <div className="title-row">
+        <h1>Users and roles</h1>
+        {!adding && <button type="button" style={{ marginTop: 22 }} onClick={() => setAdding(true)}>Add user</button>}
+      </div>
       <p className="lead">
-        People appear here after they first sign in, or when an upload names them as an account owner. Tick the roles
-        each person needs. Rates and contract values are visible only to Leadership, BD lead, Delivery and Admin.
+        Add people here before they sign in, or they appear after their first Google sign-in. Tick the roles each person
+        needs. Rates and contract values are visible only to Leadership, BD lead, Delivery and Admin.
       </p>
+      {adding && <AddUser onDone={() => setAdding(false)} />}
       {save.error && <div className="notice bad">{save.error.message}</div>}
       <div className="table-wrap">
         <table>
@@ -57,5 +65,46 @@ export function UsersPage({ me }: { me: Me }) {
         </table>
       </div>
     </>
+  );
+}
+
+/** Add someone before their first sign-in: name, work email and roles. */
+function AddUser({ onDone }: { onDone: () => void }) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [roles, setRoles] = useState<Role[]>([]);
+  const add = useMutation({
+    mutationFn: () => api.post<UserView>('/admin/users', { name, email, roles }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      onDone();
+    },
+  });
+  return (
+    <form className="form" aria-label="Add user" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
+      <h2>Add user</h2>
+      <div className="grid">
+        <label>Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+        <label>Work email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
+          placeholder="name@codewalnut.com" /></label>
+      </div>
+      <fieldset className="role-checks">
+        <legend className="small muted">Roles</legend>
+        {ROLES.map((r) => (
+          <label key={r} className="check">
+            <input type="checkbox" checked={roles.includes(r)}
+              onChange={(e) => setRoles(e.target.checked ? [...roles, r] : roles.filter((x) => x !== r))} />
+            {ROLE_LABELS[r]}
+          </label>
+        ))}
+      </fieldset>
+      <div className="actions">
+        <button type="submit" disabled={add.isPending || roles.length === 0}>{add.isPending ? 'Adding…' : 'Add user'}</button>
+        <button type="button" className="secondary" onClick={onDone}>Cancel</button>
+        <span className="muted small">They sign in with their Google work account; their roles are ready.</span>
+      </div>
+      <ErrorNote error={add.error} />
+    </form>
   );
 }

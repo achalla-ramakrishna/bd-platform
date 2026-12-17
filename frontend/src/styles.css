@@ -659,3 +659,8 @@ button.voice.listening { background: var(--bad); border-color: var(--bad); color
 .plain-list { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .plain-list .pill { margin-left: 6px; }
 .side-h { font-size: 13px; margin: 14px 0 4px; }
+
+/* Add user */
+.role-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+.role-checks legend { margin-bottom: 4px; }
+.role-checks label.check { flex-direction: row; font-weight: 400; color: var(--fg); }

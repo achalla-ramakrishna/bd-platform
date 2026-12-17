@@ -15,6 +15,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: '2026-12-17-add-user',
+    date: '2026-12-17',
+    title: 'Add users before they sign in',
+    summary: 'Admins can add a colleague with their name, work email and roles. They sign in with Google as usual and their roles are ready.',
+    steps: ['Platform → Users → Add user.', 'Enter the name and work email, tick the roles, Add user.'],
+    link: { to: '/users', label: 'Open Users' },
+  },
+  {
     id: '2026-12-10-home',
     date: '2026-12-10',
     title: 'Home: your BD day on one screen',

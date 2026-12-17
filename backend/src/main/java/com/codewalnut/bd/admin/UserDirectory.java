@@ -83,6 +83,42 @@ public class UserDirectory {
             .list();
     }
 
+    /**
+     * An Admin adds someone before their first sign-in, with their roles. They sign in with Google as usual; their
+     * name is then taken from Google. Only addresses in the allowed domain can be added.
+     */
+    @Transactional
+    public UserView addUser(String email, String name, Set<Role> roles, long addedBy) {
+        java.util.List<String> problems = new java.util.ArrayList<>();
+        String e = email == null ? "" : email.strip().toLowerCase();
+        String n = name == null ? "" : name.strip();
+        if (n.isEmpty()) {
+            problems.add("Enter the person's name.");
+        } else if (n.length() > 200) {
+            problems.add("The name can be at most 200 characters.");
+        }
+        if (!e.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            problems.add("Enter a valid email address.");
+        } else if (!props.isAllowedEmail(e)) {
+            problems.add("Only " + props.allowedDomain() + " addresses can sign in to BeeDi.");
+        }
+        if (roles == null || roles.isEmpty()) {
+            problems.add("Tick at least one role.");
+        }
+        if (!problems.isEmpty()) {
+            throw new com.codewalnut.bd.shared.RuleViolationException(problems);
+        }
+        if (findId(e).isPresent()) {
+            throw new com.codewalnut.bd.shared.ConflictException(e + " is already in BeeDi. Tick their roles in the list.");
+        }
+        long id = insert(e, n);
+        for (Role role : roles) {
+            jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (:id, :role)").param("id", id).param("role", role.name()).update();
+        }
+        audit.record("app_user", id, AuditLog.Action.CREATE, Map.of("roles", roles), addedBy);
+        return list().stream().filter(u -> u.id() == id).findFirst().orElseThrow();
+    }
+
     @Transactional
     public UserView setRoles(long userId, Set<Role> roles, long changedBy) {
         if (findEmail(userId).isEmpty()) {

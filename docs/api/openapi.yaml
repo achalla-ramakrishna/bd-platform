@@ -1657,6 +1657,33 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/User' }
         '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin]
+      operationId: addUser
+      summary: Add a person before their first sign-in (Admin only)
+      description: >
+        The email must be on the allowed sign-in domain. On first Google sign-in
+        the person keeps the roles given here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, roles]
+              properties:
+                name: { type: string, maxLength: 200 }
+                email: { type: string, format: email }
+                roles: { type: array, minItems: 1, items: { type: string } }
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: The email is already a user }
+        '422': { description: Missing name, invalid or outside-domain email, or no role }
   /admin/users/{id}/roles:
     put:
       tags: [admin]

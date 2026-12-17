@@ -76,6 +76,17 @@ class AdminController {
         return users.list();
     }
 
+    record NewUser(String name, String email, Set<Role> roles) {}
+
+    /** Add someone before their first sign-in, with their roles (Admins). */
+    @org.springframework.web.bind.annotation.PostMapping("/admin/users")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    UserDirectory.UserView addUser(@RequestBody NewUser in) {
+        CurrentUser admin = currentUser.get();
+        admin.require(EnumSet.of(Role.ADMIN));
+        return users.addUser(in.email(), in.name(), in.roles(), admin.id());
+    }
+
     @PutMapping("/admin/users/{id}/roles")
     UserDirectory.UserView setRoles(@PathVariable long id, @RequestBody Set<Role> roles) {
         CurrentUser admin = currentUser.get();
