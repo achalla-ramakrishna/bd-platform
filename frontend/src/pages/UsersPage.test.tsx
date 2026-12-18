@@ -28,4 +28,21 @@ describe('Users: add someone before they sign in', () => {
       expect(JSON.parse(call![1]!.body as string)).toEqual({ name: 'New Person', email: 'new.person@example-gcc.test', roles: ['ADMIN'] });
     });
   });
+
+  it('holds role ticks until Save changes', async () => {
+    const list = [{ id: 7, email: 'engineer.a@example-gcc.test', name: 'Engineer A', active: true, roles: ['DELIVERY'] }];
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => new Response(JSON.stringify(init?.method === 'PUT' ? list[0] : list), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><UsersPage me={me} /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'BD lead for Engineer A' }));
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+      expect(call![0]).toContain('/admin/users/7/roles');
+      expect(JSON.parse(call![1]!.body as string)).toEqual(['DELIVERY', 'BD_LEAD']);
+    });
+    expect((await screen.findByRole('status')).textContent).toBe('Saved.');
+  });
 });

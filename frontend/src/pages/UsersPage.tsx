@@ -9,12 +9,27 @@ const ROLES = Object.keys(ROLE_LABELS) as Role[];
 export function UsersPage({ me }: { me: Me }) {
   const queryClient = useQueryClient();
   const users = useQuery({ queryKey: ['users'], queryFn: () => api.get<UserView[]>('/admin/users') });
+  // Ticks are held here until Save; key = user id.
+  const [drafts, setDrafts] = useState<Record<number, Role[]>>({});
+  const [savedNote, setSavedNote] = useState('');
   const save = useMutation({
-    mutationFn: ({ id, roles }: { id: number; roles: Role[] }) => api.put<UserView>(`/admin/users/${id}/roles`, roles),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+    mutationFn: async (changes: { id: number; roles: Role[] }[]) => {
+      for (const c of changes) await api.put<UserView>(`/admin/users/${c.id}/roles`, c.roles);
+    },
+    onSuccess: async (_d, changes) => {
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
+      setDrafts({});
+      setSavedNote(changes.length === 1 ? 'Saved.' : `Saved changes for ${changes.length} people.`);
+    },
   });
 
   const [adding, setAdding] = useState(false);
+  const rolesOf = (u: UserView) => drafts[u.id] ?? u.roles;
+  const sameRoles = (a: Role[], b: Role[]) => a.length === b.length && a.every((r) => b.includes(r));
+  const changes = (users.data ?? [])
+    .filter((u) => drafts[u.id] && !sameRoles(drafts[u.id], u.roles))
+    .map((u) => ({ id: u.id, roles: drafts[u.id] }));
+  const noRole = changes.some((c) => c.roles.length === 0);
 
   if (!me.roles.includes('ADMIN')) return <p>Only Admins can manage users.</p>;
 
@@ -30,6 +45,19 @@ export function UsersPage({ me }: { me: Me }) {
       </p>
       {adding && <AddUser onDone={() => setAdding(false)} />}
       {save.error && <div className="notice bad">{save.error.message}</div>}
+      <div className="actions" style={{ margin: '8px 0 12px' }}>
+        <button type="button" disabled={changes.length === 0 || noRole || save.isPending}
+          onClick={() => { setSavedNote(''); save.mutate(changes); }}>
+          {save.isPending ? 'Saving…' : 'Save changes'}
+        </button>
+        <button type="button" className="secondary" disabled={changes.length === 0 || save.isPending}
+          onClick={() => setDrafts({})}>Cancel</button>
+        {changes.length > 0 && !noRole && (
+          <span className="small muted">{changes.length === 1 ? 'Unsaved change for 1 person.' : `Unsaved changes for ${changes.length} people.`}</span>
+        )}
+        {noRole && <span className="small">Everyone needs at least one role.</span>}
+        {changes.length === 0 && savedNote && <span className="small" role="status">{savedNote}</span>}
+      </div>
       <div className="table-wrap">
         <table>
           <thead>
@@ -41,7 +69,7 @@ export function UsersPage({ me }: { me: Me }) {
           </thead>
           <tbody>
             {users.data?.map((u) => (
-              <tr key={u.id}>
+              <tr key={u.id} className={changes.some((c) => c.id === u.id) ? 'row-changed' : undefined}>
                 <td>{u.name}<span className="sub">{u.email}</span></td>
                 {ROLES.map((r) => (
                   <td key={r}>
@@ -49,11 +77,13 @@ export function UsersPage({ me }: { me: Me }) {
                       type="checkbox"
                       id={`role-${u.id}-${r}`}
                       aria-label={`${ROLE_LABELS[r]} for ${u.name}`}
-                      checked={u.roles.includes(r)}
+                      checked={rolesOf(u).includes(r)}
                       disabled={save.isPending || (u.id === me.id && r === 'ADMIN')}
                       onChange={(e) => {
-                        const roles = e.target.checked ? [...u.roles, r] : u.roles.filter((x) => x !== r);
-                        save.mutate({ id: u.id, roles });
+                        const cur = rolesOf(u);
+                        const roles = e.target.checked ? [...cur, r] : cur.filter((x) => x !== r);
+                        setSavedNote('');
+                        setDrafts({ ...drafts, [u.id]: roles });
                       }}
                     />
                   </td>

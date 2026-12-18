@@ -664,3 +664,5 @@ button.voice.listening { background: var(--bad); border-color: var(--bad); color
 .role-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
 .role-checks legend { margin-bottom: 4px; }
 .role-checks label.check { flex-direction: row; font-weight: 400; color: var(--fg); }
+
+tr.row-changed td { background: #fff8e6; }

@@ -15,6 +15,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: '2026-12-18-users-save',
+    date: '2026-12-18',
+    title: 'A Save button for user roles',
+    summary: 'Role ticks on the Users page now wait for Save changes, so you can review them first and see when they are saved.',
+    steps: ['Platform → Users.', 'Tick or untick roles; changed rows turn yellow.', 'Click Save changes (or Cancel).'],
+    link: { to: '/users', label: 'Open Users' },
+  },
+  {
     id: '2026-12-17-add-user',
     date: '2026-12-17',
     title: 'Add users before they sign in',
